@@ -1,0 +1,19 @@
+﻿# Exclude Python venv
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Exclude local/editor/system files
+.DS_Store
+Thumbs.db
+
+# Exclude git metadata
+.git/
+.gitignore
+
+# Exclude logs and dumps
+*.log
+full_dump.txt
+
+# Keep only app sources

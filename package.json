@@ -1,0 +1,7 @@
+﻿{
+  "name": "psychology-video-sdk",
+  "version": "1.0.0",
+  "dependencies": {
+    "@twilio/video-prebuilt": "^0.2.1"
+  }
+}

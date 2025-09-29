@@ -1,0 +1,84 @@
+﻿import os
+import re
+import urllib.parse
+import streamlit as st
+from .db import get_supabase
+
+def _is_email(s: str) -> bool:
+    return bool(re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", s or ""))
+
+def require_login():
+    if "user" not in st.session_state:
+        st.warning("Please sign in.")
+        st.stop()
+
+def get_profile():
+    if "profile" in st.session_state:
+        return st.session_state["profile"]
+    supabase = get_supabase()
+    try:
+        user_resp = supabase.auth.get_user()
+        if not user_resp or not getattr(user_resp, "user", None):
+            return None
+        user_id = user_resp.user.id
+        prof = (
+            supabase.table("profiles")
+            .select("*")
+            .eq("id", user_id)
+            .single()
+            .execute()
+            .data
+        )
+        st.session_state["profile"] = prof
+        return prof
+    except Exception as e:
+        st.error(f"Profile error: {e}")
+        return None
+
+def login_ui():
+    st.subheader("Sign in")
+    email = st.text_input("Email")
+    pwd = st.text_input("Password (leave blank for magic link)", type="password")
+
+    cols = st.columns(2)
+    with cols[0]:
+        if st.button("Continue", type="primary", use_container_width=True):
+            if not _is_email(email):
+                st.error("Enter a valid email.")
+                st.stop()
+            sb = get_supabase()
+            try:
+                res = None
+                if pwd:
+                    res = sb.auth.sign_in_with_password({"email": email, "password": pwd})
+                    if res and getattr(res, "user", None):
+                        st.session_state["user"] = {"id": res.user.id, "email": res.user.email}
+                        st.rerun()
+                    else:
+                        st.error("Login failed.")
+                else:
+                    sb.auth.sign_in_with_otp({"email": email})
+                    st.success("Magic link sent — check your email.")
+                    st.stop()
+            except Exception as e:
+                st.error(f"Login failed: {e}")
+                st.stop()
+
+    with cols[1]:
+        supabase_url = os.getenv("SUPABASE_URL", "")
+        external = os.getenv("EXTERNAL_URL", "")
+        if supabase_url and external:
+            redirect = urllib.parse.quote(external, safe="")
+            oauth_url = f"{supabase_url}/auth/v1/authorize?provider=google&redirect_to={redirect}"
+            st.markdown(f"<a href='{oauth_url}' target='_blank'>Continue with Google</a>", unsafe_allow_html=True)
+
+def logout_button():
+    if st.button("Log out"):
+        try:
+            get_supabase().auth.sign_out()
+        finally:
+            for k in ("user", "profile", "role", "twilio_token"):
+                st.session_state.pop(k, None)
+        st.rerun()
+
+

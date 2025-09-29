@@ -1,0 +1,28 @@
+﻿import os
+import requests
+import streamlit as st
+
+from lib.ui import inject_base, header
+from lib.auth import require_login
+from lib.roles import require_role
+
+inject_base()
+require_login()
+require_role(["admin"])
+header("Admin", "Manage users, health and roles.")
+
+col1, col2 = st.columns(2)
+with col1:
+    try:
+        api = os.getenv("API_BASE", "").rstrip("/")
+        h = requests.get(f"{api}/health", timeout=10).text
+        st.metric("Backend health", h)
+    except Exception as e:
+        st.error(str(e))
+with col2:
+    st.metric("Active Patients", "—")
+
+st.divider()
+st.subheader("User Management")
+st.write("Lock/unlock accounts, manage roles here.")
+

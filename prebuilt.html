@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Twilio Video Room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body style="margin:0;padding:0;height:100vh;width:100vw">
+  <script src="/video-prebuilt.js"></script>
+  <div id="app" style="height:100%;width:100%"></div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+
+    if (!token) {
+      document.body.innerHTML = "<h2 style='color:red;text-align:center;margin-top:20%'>? No token provided</h2>";
+    } else {
+      Twilio.Video.Prebuilt.createVideoApp(token, {
+        theme: "light",
+        audio: true,
+        video: true,
+        chat: true,
+        screenshare: true
+      }).mount("#app");
+    }
+  </script>
+</body>
+</html>

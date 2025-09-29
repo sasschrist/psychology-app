@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Custom Twilio Video Room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { margin:0; font-family: sans-serif; background:#111; color:#fff; }
+    #videos { display:flex; flex-wrap:wrap; gap:10px; padding:10px; }
+    video { width: 300px; border-radius:8px; background:#000; }
+  </style>
+</head>
+<body>
+  <h2>Twilio Video Room</h2>
+  <div id="videos"></div>
+
+  <script src="https://sdk.twilio.com/js/video/releases/2.25.0/twilio-video.min.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+
+    if (!token) {
+      document.body.innerHTML = "<h2 style='color:red'>❌ No token provided</h2>";
+    } else {
+      Twilio.Video.connect(token, { audio: true, video: true }).then(room => {
+        document.body.insertAdjacentHTML("beforeend", "<p>✅ Connected to " + room.name + "</p>");
+
+        const videosDiv = document.getElementById("videos");
+
+        // Attach local participant video
+        room.localParticipant.videoTracks.forEach(pub => {
+          videosDiv.appendChild(pub.track.attach());
+        });
+
+        // Attach remote participants
+        room.participants.forEach(participant => {
+          participant.tracks.forEach(pub => {
+            if (pub.isSubscribed) {
+              videosDiv.appendChild(pub.track.attach());
+            }
+          });
+          participant.on("trackSubscribed", track => {
+            videosDiv.appendChild(track.attach());
+          });
+        });
+      }).catch(err => {
+        document.body.insertAdjacentHTML("beforeend", "<p style='color:red'>❌ " + err.message + "</p>");
+      });
+    }
+  </script>
+</body>
+</html>

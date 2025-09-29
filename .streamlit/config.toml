@@ -1,0 +1,18 @@
+[theme]
+base = "light"
+primaryColor = "#4F46E5"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F7FB"
+textColor = "#0F172A"
+font = "sans serif"
+
+[server]
+headless = true
+port = 8080
+address = "0.0.0.0"
+enableXsrfProtection = true
+maxUploadSize = 200
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
